@@ -532,6 +532,7 @@ def _warmup_runner(*, world_size: int) -> EncoderRunner:
     runner._buffers = SimpleNamespace(input_ids_cuda=torch.empty(0, dtype=torch.int32))
     runner._encoder_cuda_graph_runner = SimpleNamespace(
         enabled=True,
+        config=SimpleNamespace(multi_item_sequence_lengths=()),
         build_capture_sequence_lengths=Mock(return_value=[1]),
         extra_input_specs=[],
     )
