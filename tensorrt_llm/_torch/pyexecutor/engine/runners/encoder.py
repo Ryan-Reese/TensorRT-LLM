@@ -31,6 +31,7 @@ from tensorrt_llm._torch.moe.fused_moe.moe_load_balancer import (
 )
 from tensorrt_llm._torch.nccl_window_tensor_scope import discard_nccl_window_tensor_outputs
 from tensorrt_llm._torch.pyexecutor.cuda_graph_runner import (
+    _ENCODER_SOURCE_SEQ_LENS,
     EncoderCUDAGraphRunner,
     EncoderCUDAGraphRunnerConfig,
     EncoderKeyType,
@@ -1000,6 +1001,7 @@ class EncoderRunner(EncoderMixin, ScheduledModelRunner):
             {
                 **self._stage_encoder_tokens(padded_input_ids, key.sequence_lengths, padded_parts),
                 "attn_metadata": graph_metadata,
+                _ENCODER_SOURCE_SEQ_LENS: sequence_lengths,
             },
             sequence_lengths=sequence_lengths,
             multi_item_graph_key=key,
