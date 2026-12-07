@@ -4,6 +4,7 @@
 
 from __future__ import annotations
 
+import sys
 from contextlib import contextmanager
 from types import SimpleNamespace
 from typing import TYPE_CHECKING
@@ -65,7 +66,7 @@ def _encoder_config(
 
     kwargs = dict(
         model=_Model(),
-        mapping=SimpleNamespace(tp_size=tp_size),
+        mapping=SimpleNamespace(tp_size=tp_size, world_size=tp_size),
         graph_config=graph_config,
         max_batch_size=8,
         max_num_tokens=8 * 1_500,
@@ -207,6 +208,17 @@ def test_encoder_only_incomplete_graph_config_warns_and_stays_eager() -> None:
     assert not config.cuda_graph_enabled
     assert warning.call_count == 1
     assert "stays eager" in warning.call_args.args[0]
+
+
+def test_multi_item_graph_config_without_flashinfer(monkeypatch: pytest.MonkeyPatch) -> None:
+    monkeypatch.setitem(sys.modules, "tensorrt_llm._torch.attention.backends.flashinfer", None)
+    config, _ = _encoder_config(
+        EncodeCudaGraphConfig(multi_item_sequence_lengths=[[19, 20]]),
+        declares_feature_spec=False,
+    )
+
+    assert not config.cuda_graph_enabled
+    assert config.multi_item_sequence_lengths == ()
 
 
 def test_encoder_only_attention_metadata_uses_runner_cache_indirection() -> None:
